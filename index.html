@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Leitura MQTT - Sensor</title>
+<script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        padding: 20px;
+        background: #f0f0f0;
+    }
+    #card {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        width: 320px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.2);
+    }
+    .label { font-weight: bold; }
+</style>
+</head>
+<body>
+
+<h2>📡 Leitura do Sensor via MQTT</h2>
+
+<div id="card">
+    <p><span class="label">Sensor:</span> <span id="sensor">---</span></p>
+    <p><span class="label">Valor:</span> <span id="valor">---</span></p>
+    <p><span class="label">Status:</span> <span id="status">---</span></p>
+</div>
+
+<script>
+    // Conectar ao broker MQTT via WebSocket
+    const client = mqtt.connect("wss://test.mosquitto.org:8081");
+
+    client.on("connect", () => {
+        console.log("Conectado ao broker MQTT!");
+        client.subscribe("G2gabrieltelles");
+    });
+
+    client.on("message", (topic, message) => {
+        console.log("Recebido:", message.toString());
+
+        try {
+            const data = JSON.parse(message.toString());
+
+            document.getElementById("sensor").textContent = data.sensor || "---";
+            document.getElementById("valor").textContent = data.valor || "---";
+            document.getElementById("status").textContent = data.status || "---";
+
+        } catch (e) {
+            console.error("Erro ao ler JSON:", e);
+        }
+    });
+</script>
+
+</body>
+</html>
